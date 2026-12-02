@@ -3,6 +3,7 @@ import io
 import json
 import re
 import time
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler
@@ -12,6 +13,7 @@ GID_DASHBOARD = "1357353552"
 GID_CACHE = "366740069"
 GID_SA = "821202101"
 GID_PROGNOSA = "525075975"
+GID_DATA_IH = "981177812"
 
 def fetch_csv(gid):
     url = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={gid}"
@@ -115,6 +117,58 @@ def parse_tickets(cache_text):
                 r[19].strip() if len(r) > 19 else '',
                 r[13].strip() if len(r) > 13 else '',  # 16: manja_flag
             ])
+    return tickets
+
+def fetch_tickets_from_data_ih():
+    """Fallback langsung ke tab Data IH No. 5 jika _DASH_CACHE sedang kosong/rebuild."""
+    tq = "select A, B, C, Q, W, Z, AB, AJ, AT, BI, CC, CG, CH, CI, CJ, CL, CP, CQ where AM = 1 and BF = 0 order by B desc limit 6500"
+    url = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&gid={GID_DATA_IH}&tq=" + urllib.parse.quote(tq)
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        txt = resp.read().decode("utf-8", errors="replace")
+    rows = list(csv.reader(io.StringIO(txt)))
+    tickets = []
+    seen_inc = set()
+    seen_dates = set()
+    for r in rows[1:]:
+        if len(r) < 18:
+            continue
+        dper = r[1].strip()
+        if len(dper) == 8 and dper.isdigit():
+            date_iso = f"{dper[:4]}-{dper[4:6]}-{dper[6:8]}"
+        else:
+            continue
+        if len(seen_dates) >= 31 and date_iso not in seen_dates:
+            continue
+        inc = r[2].strip()
+        if inc:
+            if inc in seen_inc:
+                continue
+            seen_inc.add(inc)
+        seen_dates.add(date_iso)
+        hvc_flag = r[5].strip()
+        simp_hvc = r[10].strip()
+        if not simp_hvc:
+            simp_hvc = "HVC" if hvc_flag in ("HVC_DIAMOND", "HVC_PLATINUM") else "REGULER"
+        tickets.append([
+            date_iso,       # 0: date
+            r[7].strip(),   # 1: sto
+            r[17].strip(),  # 2: district
+            r[16].strip(),  # 3: sa
+            simp_hvc,       # 4: type (HVC / REGULER)
+            r[8].strip(),   # 5: is_gaul
+            r[4].strip(),   # 6: is_gamas
+            r[3].strip(),   # 7: jenis_tiket2
+            r[9].strip(),   # 8: is_ffg
+            hvc_flag,       # 9: hvc_flag
+            r[12].strip(),  # 10: c3
+            r[13].strip(),  # 11: c3m
+            r[14].strip(),  # 12: c6
+            r[15].strip(),  # 13: c24
+            inc,            # 14: trouble_no
+            r[6].strip(),   # 15: no_inet
+            r[11].strip(),  # 16: manja_flag
+        ])
     return tickets
 
 def parse_lis(sa_text):
@@ -260,6 +314,12 @@ class handler(BaseHTTPRequestHandler):
             elif _LAST_VALID_PROGNOSA:
                 prognosa_data = _LAST_VALID_PROGNOSA
 
+            if len(tickets) == 0:
+                try:
+                    tickets = fetch_tickets_from_data_ih()
+                except Exception:
+                    pass
+
             if len(tickets) > 0:
                 _LAST_VALID_TICKETS = tickets
             elif len(_LAST_VALID_TICKETS) > 0:
@@ -288,7 +348,7 @@ class handler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Access-Control-Allow-Origin", "*")
-            self.send_header("Cache-Control", "s-maxage=30, stale-while-revalidate")
+            self.send_header("Cache-Control", "s-maxage=60, stale-while-revalidate=300")
             self.end_headers()
             self.wfile.write(body)
         except Exception as e:

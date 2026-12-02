@@ -16,13 +16,14 @@ import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse, parse_qs, quote
 
 SHEET_ID = "1Pu8n4tt0TiPec1_j31HJ5FgZdCPCuBwH6SWrEiXg7Bg"
 GID_DASHBOARD = "1357353552"
 GID_CACHE = "366740069"
 GID_SA = "821202101"
 GID_PROGNOSA = "525075975"
+GID_DATA_IH = "981177812"
 
 PORT = int(os.environ.get("PORT", "8765"))
 CACHE_TTL = 45  # detik
@@ -169,6 +170,71 @@ def parse_tickets(cache_text):
                 r[19].strip() if len(r) > 19 else "", # 15: no_inet
                 r[13].strip() if len(r) > 13 else "", # 16: manja_flag
             ])
+    return tickets
+
+
+def fetch_tickets_from_data_ih():
+    """Fallback langsung ke tab Data IH No. 5 jika _DASH_CACHE sedang kosong/rebuild."""
+    tq = "select A, B, C, Q, W, Z, AB, AJ, AT, BI, CC, CG, CH, CI, CJ, CL, CP, CQ where AM = 1 and BF = 0 order by B desc limit 6500"
+    url = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&gid={GID_DATA_IH}&tq=" + quote(tq)
+    txt = ""
+    try:
+        out = subprocess.run(
+            ["curl", "-sSL", "-f", "--max-time", "30", url],
+            capture_output=True, timeout=40,
+        )
+        if out.returncode == 0 and out.stdout:
+            txt = out.stdout.decode("utf-8", errors="replace")
+    except Exception:
+        pass
+    if not txt:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            txt = r.read().decode("utf-8", errors="replace")
+
+    rows = list(csv.reader(io.StringIO(txt)))
+    tickets = []
+    seen_inc = set()
+    seen_dates = set()
+    for r in rows[1:]:
+        if len(r) < 18:
+            continue
+        dper = r[1].strip()
+        if len(dper) == 8 and dper.isdigit():
+            date_iso = f"{dper[:4]}-{dper[4:6]}-{dper[6:8]}"
+        else:
+            continue
+        if len(seen_dates) >= 31 and date_iso not in seen_dates:
+            continue
+        inc = r[2].strip()
+        if inc:
+            if inc in seen_inc:
+                continue
+            seen_inc.add(inc)
+        seen_dates.add(date_iso)
+        hvc_flag = r[5].strip()
+        simp_hvc = r[10].strip()
+        if not simp_hvc:
+            simp_hvc = "HVC" if hvc_flag in ("HVC_DIAMOND", "HVC_PLATINUM") else "REGULER"
+        tickets.append([
+            date_iso,       # 0: date
+            r[7].strip(),   # 1: sto
+            r[17].strip(),  # 2: district
+            r[16].strip(),  # 3: sa
+            simp_hvc,       # 4: type (HVC / REGULER)
+            r[8].strip(),   # 5: is_gaul
+            r[4].strip(),   # 6: is_gamas
+            r[3].strip(),   # 7: jenis_tiket2
+            r[9].strip(),   # 8: is_ffg
+            hvc_flag,       # 9: hvc_flag
+            r[12].strip(),  # 10: c3
+            r[13].strip(),  # 11: c3m
+            r[14].strip(),  # 12: c6
+            r[15].strip(),  # 13: c24
+            inc,            # 14: trouble_no
+            r[6].strip(),   # 15: no_inet
+            r[11].strip(),  # 16: manja_flag
+        ])
     return tickets
 
 
@@ -324,7 +390,14 @@ def get_payload(force=False):
                     except Exception:
                         pass
 
-            # Jika _DASH_CACHE di Google Sheet sedang di-sync/rebuild (kosong), gunakan cache tiket terakhir yang valid
+            # Jika _DASH_CACHE di Google Sheet sedang kosong/rebuild, tarik langsung data live dari Data IH No. 5
+            if len(tickets) == 0:
+                try:
+                    tickets = fetch_tickets_from_data_ih()
+                except Exception:
+                    pass
+
+            # Jika masih kosong, gunakan cache tiket terakhir yang valid
             if len(tickets) == 0:
                 if _state.get("payload") and len(_state["payload"].get("tickets", [])) > 0:
                     tickets = _state["payload"]["tickets"]
