@@ -1122,6 +1122,274 @@
   body.dark-mode .text-indigo { color: #818cf8 !important; }
   body.dark-mode .text-sky { color: #38bdf8 !important; }
 
+  /* ------------------------------------------------ PROGNOSA VIEW ------------------------------------------------ */
+  .prog-banner {
+    background: linear-gradient(135deg, #0b192c 0%, #102a4c 60%, #0f3b6d 100%);
+    color: #f8fafc;
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    box-shadow: var(--shadow-md);
+  }
+  .prog-banner-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .prog-banner-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+  }
+  .prog-meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .prog-meta-pill {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #e2e8f0;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .prog-meta-pill strong { color: #38bdf8; font-weight: 800; }
+  .prog-banner-note {
+    font-size: 11.5px;
+    color: #cbd5e1;
+    line-height: 1.5;
+    opacity: 0.92;
+  }
+  .prog-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 1150px) { .prog-kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .prog-kpi-grid { grid-template-columns: 1fr; } }
+  .prog-ttr-mini-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .prog-ttr-mini-item {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 5px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .prog-subtabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-color);
+  }
+  .prog-subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .prog-subtab-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .prog-subtab-btn:hover {
+    border-color: #0284c7;
+    color: #0284c7;
+  }
+  .prog-subtab-btn.active {
+    background: #0284c7;
+    border-color: #0284c7;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.28);
+  }
+  .prog-controls-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .prog-table-wrap {
+    overflow: auto;
+    max-height: 680px;
+    position: relative;
+  }
+  table.prog-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 11.5px;
+    text-align: right;
+  }
+  table.prog-table th, table.prog-table td {
+    padding: 7px 9px;
+    border-bottom: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+    white-space: nowrap;
+  }
+  table.prog-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 12;
+    font-size: 10.8px;
+    font-weight: 700;
+    text-align: center;
+    color: #ffffff;
+    background: #0f2c4d;
+  }
+  table.prog-table thead th.prog-th-date {
+    background: #1e40af;
+    font-size: 10px;
+    min-width: 54px;
+  }
+  table.prog-table thead th.prog-th-metric {
+    background: #0369a1;
+  }
+  table.prog-table thead th.prog-th-prog {
+    background: #047857;
+  }
+  table.prog-table .prog-sticky-1 {
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    min-width: 82px;
+    text-align: left;
+  }
+  table.prog-table .prog-sticky-2 {
+    position: sticky;
+    left: 82px;
+    z-index: 10;
+    min-width: 128px;
+    text-align: left;
+  }
+  table.prog-table .prog-sticky-3 {
+    position: sticky;
+    left: 210px;
+    z-index: 10;
+    min-width: 64px;
+    text-align: center;
+    box-shadow: 2px 0 5px rgba(15, 23, 42, 0.08);
+  }
+  table.prog-table thead th.prog-sticky-1,
+  table.prog-table thead th.prog-sticky-2,
+  table.prog-table thead th.prog-sticky-3 {
+    z-index: 20;
+    background: #0f2c4d;
+  }
+  table.prog-table tbody tr.row-prog-district td {
+    background: #e0f2fe;
+    color: #0c4a6e;
+    font-weight: 800;
+    border-top: 2px solid #0284c7;
+    border-bottom: 2px solid #0284c7;
+  }
+  table.prog-table tbody tr.row-prog-sa td {
+    background: #f1f5f9;
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+  table.prog-table tbody tr.row-prog-sto td {
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+  }
+  table.prog-table tbody tr.row-prog-sto:hover td {
+    background: #f8fafc;
+  }
+  body.dark-mode table.prog-table tbody tr.row-prog-district td {
+    background: #172554;
+    color: #bae6fd;
+  }
+  body.dark-mode table.prog-table tbody tr.row-prog-sa td {
+    background: #1e293b;
+    color: #f8fafc;
+  }
+  body.dark-mode table.prog-table tbody tr.row-prog-sto td {
+    background: #111827;
+    color: #cbd5e1;
+  }
+  body.dark-mode table.prog-table tbody tr.row-prog-sto:hover td {
+    background: #1f2937;
+  }
+  .prog-status-pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+  .prog-status-achieve { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+  .prog-status-not { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+  .prog-status-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+  body.dark-mode .prog-status-achieve { background: rgba(22, 163, 74, 0.22); color: #4ade80; border-color: rgba(22, 163, 74, 0.45); }
+  body.dark-mode .prog-status-not { background: rgba(220, 38, 38, 0.22); color: #f87171; border-color: rgba(220, 38, 38, 0.45); }
+  body.dark-mode .prog-status-warn { background: rgba(217, 119, 6, 0.22); color: #fbbf24; border-color: rgba(217, 119, 6, 0.45); }
+  .prog-cell-good { background: var(--sla-green) !important; color: var(--sla-green-text) !important; font-weight: 700; }
+  .prog-cell-warn { background: var(--sla-yellow) !important; color: var(--sla-yellow-text) !important; font-weight: 700; }
+  .prog-cell-bad { background: var(--sla-red) !important; color: var(--sla-red-text) !important; font-weight: 800; }
+  .prog-chart-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 14px 18px;
+    margin-bottom: 18px;
+  }
+  .prog-chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .prog-chart-header h4 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+  .prog-chart-wrap {
+    height: 210px;
+    position: relative;
+  }
+
   .hidden { display: none !important; }
 </style>
 </head>
@@ -1358,6 +1626,9 @@
       <button class="tab-btn" data-tab="top-alert">
         <span>🚨</span> Top 10 STO Alert
       </button>
+      <button class="tab-btn" data-tab="prognosa">
+        <span>📈</span> Prognosa
+      </button>
     </div>
 
     <div class="filter-controls">
@@ -1493,6 +1764,78 @@
       </div>
       <div class="ranking-table-card">
         <table class="data-table" id="tbl-top-sto"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 4: PROGNOSA ==================== -->
+  <div id="panel-prognosa" class="hidden">
+    <!-- Banner Meta Sheet Prognosa -->
+    <div class="prog-banner">
+      <div class="prog-banner-top">
+        <h3 class="prog-banner-title">
+          <span>📈</span>
+          <span id="prog-meta-title">DASHBOARD V2 – PROGNOSA SERVICE AVAILABILITY</span>
+        </h3>
+        <div class="prog-meta-pills">
+          <span class="prog-meta-pill">📅 Periode: <strong id="prog-meta-periode">-</strong></span>
+          <span class="prog-meta-pill">⏱️ Observasi: <strong id="prog-meta-obs">-</strong> Hari</span>
+          <span class="prog-meta-pill">🎯 Target SA: <strong id="prog-meta-target">98.52%</strong></span>
+          <a id="prog-sheet-link" class="btn-nav" target="_blank" rel="noopener" style="padding: 4px 10px; font-size: 11px;">
+            Sheet Prognosa ↗
+          </a>
+        </div>
+      </div>
+      <div class="prog-banner-note" id="prog-meta-note">
+        Memuat data prognosa dari Google Sheet PROGNOSA...
+      </div>
+    </div>
+
+    <!-- KPI Summary Prognosa -->
+    <div class="prog-kpi-grid" id="prog-kpi-cards"></div>
+
+    <!-- Daily Trend Chart Prognosa -->
+    <div class="prog-chart-card">
+      <div class="prog-chart-header">
+        <h4 id="prog-chart-title">📊 Tren Tiket Harian — PROGNOSA SERVICE AVAILABILITY</h4>
+        <span style="font-size: 11.5px; color: var(--text-muted);" id="prog-chart-sub">Periode Observasi</span>
+      </div>
+      <div class="prog-chart-wrap">
+        <canvas id="canvas-prog-trend"></canvas>
+      </div>
+    </div>
+
+    <!-- Tabel Prognosa Interaktif -->
+    <div class="block-box">
+      <div class="prog-subtabs-bar">
+        <div class="prog-subtabs" id="prog-subtabs"></div>
+        <div class="prog-controls-right">
+          <div class="tab-group" id="prog-cols-switch" style="padding: 2px;">
+            <button class="tab-btn active" data-mode="summary" title="Tampilkan kolom ringkasan & prognosa utama">📊 Fokus Prognosa</button>
+            <button class="tab-btn" data-mode="full" title="Tampilkan seluruh rincian harian (30 hari) + prognosa">📅 Lengkap + Harian</button>
+          </div>
+          <select class="form-select" id="prog-level-filter" title="Filter hierarki baris">
+            <option value="all">Semua (District + SA + STO)</option>
+            <option value="sa">Service Area Saja</option>
+            <option value="sto">STO Saja</option>
+          </select>
+          <select class="form-select" id="prog-status-filter" title="Filter Status Prognosa">
+            <option value="all">Semua Status</option>
+            <option value="ACHIEVE">ACHIEVE</option>
+            <option value="NOT ACHIEVE">NOT ACHIEVE</option>
+            <option value="CEK LIS">CEK LIS</option>
+          </select>
+          <button class="btn-modal-action" id="btn-prog-export" title="Download tabel prognosa aktif ke CSV">
+            ⬇️ Export CSV
+          </button>
+        </div>
+      </div>
+      <div class="block-header-bar" style="padding: 9px 18px;">
+        <div style="font-size: 12px; font-weight: 700; color: var(--text-primary);" id="prog-active-section-label">PROGNOSA SERVICE AVAILABILITY</div>
+        <div style="font-size: 11px; color: var(--text-muted);" id="prog-row-counter">Menampilkan 0 baris</div>
+      </div>
+      <div class="prog-table-wrap">
+        <table class="prog-table" id="tbl-prognosa"></table>
       </div>
     </div>
   </div>
@@ -2362,6 +2705,7 @@ function renderAllViews() {
   renderTables();
   renderAnalytics();
   renderTop10Alert();
+  renderPrognosa();
 }
 
 // ------------------------------------------------ RENDER TABEL ------------------------------------------------
@@ -2930,10 +3274,421 @@ function updateTimerDisplay(sec) {
   document.getElementById('lbl-countdown').textContent = `${m}:${s}`;
 }
 
+// ------------------------------------------------ PROGNOSA ENGINE ------------------------------------------------
+let PROG_ACTIVE_SEC = 'service_availability';
+let PROG_SHOW_DAILY = false;
+let PROG_LEVEL_FILTER = 'all';
+let PROG_STATUS_FILTER = 'all';
+let PROG_TREND_CHART = null;
+
+const PROG_SEC_ICONS = {
+  service_availability: '🎯',
+  gaul_assurance_guarantee: '🔁',
+  ttr_3j_diamond: '💎',
+  ttr_6j_platinum: '⚡',
+  ttr_3j_manja: '⏱️',
+  ttr_24j_reguler: '📋'
+};
+
+function parseProgNum(str) {
+  if (str == null) return null;
+  const s = String(str).trim().replace(/,/g, '').replace(/%$/, '');
+  if (!s || s === '-') return null;
+  const n = Number(s);
+  return Number.isNaN(n) ? null : n;
+}
+
+function getProgSection(key) {
+  const prog = RAW_PAYLOAD && RAW_PAYLOAD.prognosa;
+  if (!prog || !Array.isArray(prog.sections)) return null;
+  return prog.sections.find(s => s.key === key) || prog.sections[0] || null;
+}
+
+function getProgMetric(sec, row, headerKeyword) {
+  if (!sec || !row) return '';
+  const idx = sec.metric_headers.findIndex(h => h.toLowerCase().includes(headerKeyword.toLowerCase()));
+  return idx >= 0 ? (row.metrics[idx] || '') : '';
+}
+
+function renderPrognosa() {
+  const prog = RAW_PAYLOAD && RAW_PAYLOAD.prognosa;
+  const tblEl = document.getElementById('tbl-prognosa');
+  const kpiEl = document.getElementById('prog-kpi-cards');
+  const subtabsEl = document.getElementById('prog-subtabs');
+  if (!tblEl || !kpiEl || !subtabsEl) return;
+
+  if (!prog || !Array.isArray(prog.sections) || prog.sections.length === 0) {
+    document.getElementById('prog-meta-note').textContent = 'Data sheet PROGNOSA belum tersedia. Klik "Refresh Sheet" di kanan atas untuk memuat ulang.';
+    kpiEl.innerHTML = '';
+    tblEl.innerHTML = '<tbody><tr><td style="text-align:center; padding:32px; color:var(--text-muted);">Belum ada data dari sheet PROGNOSA.</td></tr></tbody>';
+    return;
+  }
+
+  // 1. Update Meta Banner
+  const meta = prog.meta || {};
+  document.getElementById('prog-meta-title').textContent = meta.title || 'DASHBOARD V2 – PROGNOSA SERVICE AVAILABILITY';
+  document.getElementById('prog-meta-periode').textContent = meta.periode || '-';
+  document.getElementById('prog-meta-obs').textContent = meta.hari_observasi || '-';
+  document.getElementById('prog-meta-target').textContent = meta.target_sa || '98.52%';
+  document.getElementById('prog-meta-note').textContent = meta.note || '';
+  const progLink = document.getElementById('prog-sheet-link');
+  if (progLink && RAW_PAYLOAD.prognosa_sheet_url) {
+    progLink.href = RAW_PAYLOAD.prognosa_sheet_url;
+  }
+
+  // 2. Render Section Subtabs
+  if (!prog.sections.some(s => s.key === PROG_ACTIVE_SEC)) {
+    PROG_ACTIVE_SEC = prog.sections[0].key;
+  }
+  subtabsEl.innerHTML = prog.sections.map(s => {
+    const icon = PROG_SEC_ICONS[s.key] || '📊';
+    const shortTitle = s.title.replace(/^PROGNOSA\s+/i, '');
+    const activeCls = s.key === PROG_ACTIVE_SEC ? 'active' : '';
+    return `<button class="prog-subtab-btn ${activeCls}" data-sec="${s.key}"><span>${icon}</span> ${shortTitle}</button>`;
+  }).join('');
+
+  // Active SA & search filters from toolbar
+  const filterSA = document.getElementById('flt-sa') && document.getElementById('flt-sa').value !== 'All'
+    ? document.getElementById('flt-sa').value
+    : (document.getElementById('sel-sa-filter') ? document.getElementById('sel-sa-filter').value : '');
+  const searchQ = (document.getElementById('inp-search') ? document.getElementById('inp-search').value : '').trim().toLowerCase();
+
+  // 3. Render KPI Summary Cards (reflects selected SA or District BOGOR)
+  const findSummaryRow = sec => {
+    if (!sec || !sec.rows) return null;
+    if (filterSA) {
+      const saRow = sec.rows.find(r => r.level === 'sa' && r.sa.toUpperCase() === filterSA.toUpperCase());
+      if (saRow) return saRow;
+    }
+    return sec.rows.find(r => r.level === 'district') || sec.rows[0] || null;
+  };
+
+  const secSA = getProgSection('service_availability');
+  const secGaul = getProgSection('gaul_assurance_guarantee');
+  const secDia = getProgSection('ttr_3j_diamond');
+  const secPlat = getProgSection('ttr_6j_platinum');
+  const secManja = getProgSection('ttr_3j_manja');
+  const secReg = getProgSection('ttr_24j_reguler');
+
+  const rowSA = findSummaryRow(secSA);
+  const rowGaul = findSummaryRow(secGaul);
+  const rowDia = findSummaryRow(secDia);
+  const rowPlat = findSummaryRow(secPlat);
+  const rowManja = findSummaryRow(secManja);
+  const rowReg = findSummaryRow(secReg);
+
+  const scopeLabel = filterSA ? `SA ${filterSA}` : `DISTRICT ${meta.district || 'BOGOR'}`;
+  const progSaVal = getProgMetric(secSA, rowSA, 'Prognosa SA Akhir Bulan') || getProgMetric(secSA, rowSA, 'Service Availability') || '-';
+  const statusSa = getProgMetric(secSA, rowSA, 'Status Prognosa') || '-';
+  const lisSa = getProgMetric(secSA, rowSA, 'LIS Pelanggan') || '-';
+  const curMtd = getProgMetric(secSA, rowSA, 'Current Tiket MTD') || '-';
+  const maxTiket = getProgMetric(secSA, rowSA, 'Tiket Maksimum') || '-';
+  const devMtd = getProgMetric(secSA, rowSA, 'Deviasi MTD') || '-';
+  const avgProg = getProgMetric(secSA, rowSA, 'Rata-rata Tiket Prognosa/Hari') || '-';
+  const avgMax = getProgMetric(secSA, rowSA, 'Rata-rata Tiket Maksimal/Hari') || '-';
+
+  const gaulPerf = getProgMetric(secGaul, rowGaul, 'Performansi GAUL Prognosa') || getProgMetric(secGaul, rowGaul, 'Performansi GAUL MTD') || '-';
+  const gaulMtd = getProgMetric(secGaul, rowGaul, 'Current GAUL MTD') || '-';
+  const gaulMax = getProgMetric(secGaul, rowGaul, 'Tiket Maksimum GAUL MTD') || '-';
+  const gaulDev = getProgMetric(secGaul, rowGaul, 'Deviasi GAUL Prognosa') || getProgMetric(secGaul, rowGaul, 'Deviasi GAUL MTD') || '-';
+
+  const statusPillCls = statusSa === 'ACHIEVE' ? 'prog-status-achieve' : (statusSa === 'CEK LIS' ? 'prog-status-warn' : 'prog-status-not');
+  const devMtdNum = parseProgNum(devMtd);
+  const gaulDevNum = parseProgNum(gaulDev);
+
+  const ttrBadge = (label, sec, row) => {
+    const val = getProgMetric(sec, row, 'Prognosa Compliance') || getProgMetric(sec, row, 'Compliance MTD') || '-';
+    const vNum = parseProgNum(val);
+    const clr = vNum == null ? 'var(--text-muted)' : (vNum >= 95 ? '#16a34a' : (vNum >= 90 ? '#d97706' : '#dc2626'));
+    return `<div class="prog-ttr-mini-item"><span>${label}</span><strong style="color:${clr};">${val}</strong></div>`;
+  };
+
+  kpiEl.innerHTML = `
+    <div class="kpi-card" style="--card-accent: ${statusSa === 'ACHIEVE' ? '#16a34a' : '#dc2626'};">
+      <div class="kpi-top">
+        <span class="kpi-title">PROGNOSA SA (${scopeLabel})</span>
+        <span class="prog-status-pill ${statusPillCls}">${statusSa}</span>
+      </div>
+      <div class="kpi-num" style="color:${statusSa === 'ACHIEVE' ? '#16a34a' : '#dc2626'};">${progSaVal}</div>
+      <div class="kpi-footer">
+        <span>Target: <strong>${meta.target_sa || '98.52%'}</strong></span>
+        <span>LIS: <strong>${lisSa}</strong></span>
+      </div>
+    </div>
+
+    <div class="kpi-card" style="--card-accent: #0284c7;">
+      <div class="kpi-top">
+        <span class="kpi-title">TIKET MTD VS MAKSIMUM</span>
+        <span class="kpi-pill" style="background:${(devMtdNum !== null && devMtdNum < 0) ? '#fee2e2; color:#b91c1c;' : '#dcfce7; color:#15803d;'}">Dev: ${devMtd}</span>
+      </div>
+      <div class="kpi-num" style="color:#0284c7;">${curMtd} <span style="font-size:13px; font-weight:600; color:var(--text-muted);">/ ${maxTiket}</span></div>
+      <div class="kpi-footer">
+        <span>Avg/Hari: <strong>${avgProg}</strong></span>
+        <span>Maks/Hari: <strong>${avgMax}</strong></span>
+      </div>
+    </div>
+
+    <div class="kpi-card" style="--card-accent: #d97706;">
+      <div class="kpi-top">
+        <span class="kpi-title">PROGNOSA GAUL / AG</span>
+        <span class="kpi-pill" style="background:${(gaulDevNum !== null && gaulDevNum < 0) ? '#fee2e2; color:#b91c1c;' : '#dcfce7; color:#15803d;'}">Dev: ${gaulDev}</span>
+      </div>
+      <div class="kpi-num" style="color:#d97706;">${gaulPerf}</div>
+      <div class="kpi-footer">
+        <span>GAUL MTD: <strong>${gaulMtd}</strong></span>
+        <span>Maks: <strong>${gaulMax}</strong></span>
+      </div>
+    </div>
+
+    <div class="kpi-card" style="--card-accent: #4f46e5;">
+      <div class="kpi-top">
+        <span class="kpi-title">TTR COMPLIANCE PROGNOSA</span>
+        <span class="kpi-pill" style="background:#e0e7ff; color:#3730a3;">4 Segmen</span>
+      </div>
+      <div class="prog-ttr-mini-grid">
+        ${ttrBadge('3J Dia', secDia, rowDia)}
+        ${ttrBadge('6J Plat', secPlat, rowPlat)}
+        ${ttrBadge('3J Manja', secManja, rowManja)}
+        ${ttrBadge('24J Reg', secReg, rowReg)}
+      </div>
+    </div>
+  `;
+
+  // 4. Render Active Section Table
+  const sec = getProgSection(PROG_ACTIVE_SEC);
+  if (!sec) return;
+
+  const hasStatusCol = sec.metric_headers.some(h => h.toLowerCase().includes('status'));
+  const statusSelect = document.getElementById('prog-status-filter');
+  if (statusSelect) {
+    statusSelect.classList.toggle('hidden', !hasStatusCol);
+  }
+
+  document.getElementById('prog-active-section-label').textContent = `${PROG_SEC_ICONS[sec.key] || '📊'} ${sec.title}`;
+
+  // Filter rows
+  const targetSaNum = parseProgNum(meta.target_sa) || 98.52;
+  const statusColIdx = sec.metric_headers.findIndex(h => h.toLowerCase().includes('status'));
+
+  const filteredRows = (sec.rows || []).filter(r => {
+    if (PROG_LEVEL_FILTER === 'sa' && r.level !== 'sa' && r.level !== 'district') return false;
+    if (PROG_LEVEL_FILTER === 'sto' && r.level !== 'sto') return false;
+    if (filterSA) {
+      if (r.level === 'district') return false;
+      if (r.sa.toUpperCase() !== filterSA.toUpperCase()) return false;
+    }
+    if (hasStatusCol && PROG_STATUS_FILTER !== 'all') {
+      const st = (r.metrics[statusColIdx] || '').toUpperCase();
+      if (st !== PROG_STATUS_FILTER) return false;
+    }
+    if (searchQ) {
+      const hay = `${r.district} ${r.sa} ${r.sto}`.toLowerCase();
+      if (!hay.includes(searchQ)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('prog-row-counter').textContent = `Menampilkan ${filteredRows.length} dari ${(sec.rows || []).length} baris (${PROG_SHOW_DAILY ? 'Lengkap + ' + sec.dates.length + ' Kolom Harian' : 'Fokus Ringkasan & Prognosa'})`;
+
+  // Build Table Header
+  let html = '<thead><tr>';
+  html += '<th class="prog-sticky-1">District</th>';
+  html += '<th class="prog-sticky-2">Service Area</th>';
+  html += '<th class="prog-sticky-3">STO</th>';
+
+  if (PROG_SHOW_DAILY) {
+    (sec.dates || []).forEach(dt => {
+      const shortDt = dt.split('/').slice(0, 2).join('/');
+      html += `<th class="prog-th-date" title="${dt}">${shortDt}</th>`;
+    });
+  }
+
+  (sec.metric_headers || []).forEach(mh => {
+    const isProgCol = mh.toLowerCase().includes('prognosa') || mh.toLowerCase().includes('status') || mh.toLowerCase().includes('batas');
+    html += `<th class="${isProgCol ? 'prog-th-prog' : 'prog-th-metric'}">${mh}</th>`;
+  });
+  html += '</tr></thead><tbody>';
+
+  if (filteredRows.length === 0) {
+    const colSpan = 3 + (PROG_SHOW_DAILY ? sec.dates.length : 0) + sec.metric_headers.length;
+    html += `<tr><td colspan="${colSpan}" style="text-align:center; padding:32px; color:var(--text-muted);">Tidak ada data prognosa yang cocok dengan filter aktif.</td></tr>`;
+  } else {
+    filteredRows.forEach(r => {
+      const rowCls = r.level === 'district' ? 'row-prog-district' : (r.level === 'sa' ? 'row-prog-sa' : 'row-prog-sto');
+      const saDisplay = r.level === 'district' ? '<span style="opacity:0.75;">(TOTAL DISTRICT)</span>' : r.sa;
+      const stoDisplay = r.sto ? `<span style="color:#0284c7; font-weight:800;">${r.sto}</span>` : (r.level === 'sa' ? '<span style="opacity:0.5; font-size:10px;">ALL</span>' : '');
+
+      html += `<tr class="${rowCls}">`;
+      html += `<td class="prog-sticky-1">${r.district}</td>`;
+      html += `<td class="prog-sticky-2">${saDisplay}</td>`;
+      html += `<td class="prog-sticky-3">${stoDisplay}</td>`;
+
+      if (PROG_SHOW_DAILY) {
+        (r.daily || []).forEach(val => {
+          html += `<td>${val === 0 ? '<span style="opacity:0.35;">0</span>' : fmt(val)}</td>`;
+        });
+      }
+
+      (r.metrics || []).forEach((val, mIdx) => {
+        const mh = (sec.metric_headers[mIdx] || '').toLowerCase();
+        const trimmed = (val || '').trim();
+
+        if (!trimmed) {
+          html += '<td style="text-align:center; opacity:0.4;">-</td>';
+          return;
+        }
+
+        if (mh.includes('status')) {
+          const cls = trimmed === 'ACHIEVE' ? 'prog-status-achieve' : (trimmed === 'CEK LIS' ? 'prog-status-warn' : 'prog-status-not');
+          html += `<td style="text-align:center;"><span class="prog-status-pill ${cls}">${trimmed}</span></td>`;
+          return;
+        }
+
+        if (mh.includes('deviasi')) {
+          const n = parseProgNum(trimmed);
+          const cls = n != null ? (n < 0 ? 'text-danger font-bold' : 'text-success font-bold') : '';
+          html += `<td class="${cls}">${trimmed}</td>`;
+          return;
+        }
+
+        if (trimmed.endsWith('%')) {
+          const n = parseProgNum(trimmed);
+          let cls = '';
+          if (n != null) {
+            if (sec.key === 'service_availability') {
+              cls = n >= targetSaNum ? 'prog-cell-good' : (n >= targetSaNum - 0.5 ? 'prog-cell-warn' : 'prog-cell-bad');
+            } else if (sec.key === 'gaul_assurance_guarantee') {
+              cls = n >= 91.72 ? 'prog-cell-good' : (n >= 88.0 ? 'prog-cell-warn' : 'prog-cell-bad');
+            } else {
+              cls = n >= 95.0 ? 'prog-cell-good' : (n >= 90.0 ? 'prog-cell-warn' : 'prog-cell-bad');
+            }
+          }
+          html += `<td class="${cls}">${trimmed}</td>`;
+          return;
+        }
+
+        html += `<td>${trimmed}</td>`;
+      });
+
+      html += '</tr>';
+    });
+  }
+
+  html += '</tbody>';
+  tblEl.innerHTML = html;
+
+  // 5. Render Daily Trend Chart for Active Section
+  renderPrognosaChart(sec, findSummaryRow(sec), scopeLabel);
+}
+
+function renderPrognosaChart(sec, summaryRow, scopeLabel) {
+  const canvas = document.getElementById('canvas-prog-trend');
+  if (!canvas || !sec || !summaryRow) return;
+
+  const isDark = document.body.classList.contains('dark-mode');
+  const txtClr = isDark ? '#cbd5e1' : '#475569';
+  const gridClr = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+
+  document.getElementById('prog-chart-title').textContent = `📊 Tren Tiket Harian — ${sec.title} (${scopeLabel})`;
+  document.getElementById('prog-chart-sub').textContent = `${(sec.dates || []).length} Hari Observasi (${(sec.dates && sec.dates[0]) || ''} s/d ${(sec.dates && sec.dates[sec.dates.length - 1]) || ''})`;
+
+  if (PROG_TREND_CHART) {
+    PROG_TREND_CHART.destroy();
+    PROG_TREND_CHART = null;
+  }
+
+  const labels = (sec.dates || []).map(dt => dt.split('/').slice(0, 2).join('/'));
+  const dailyData = summaryRow.daily || [];
+  const datasets = [{
+    label: 'Tiket Harian',
+    data: dailyData,
+    backgroundColor: 'rgba(2, 132, 199, 0.72)',
+    borderColor: '#0284c7',
+    borderWidth: 1,
+    borderRadius: 4
+  }];
+
+  // Add Max Daily Threshold line for Service Availability
+  if (sec.key === 'service_availability') {
+    const maxDaily = parseProgNum(getProgMetric(sec, summaryRow, 'Rata-rata Tiket Maksimal/Hari'));
+    if (maxDaily != null && maxDaily > 0) {
+      datasets.push({
+        type: 'line',
+        label: `Batas Maks/Hari (${maxDaily})`,
+        data: labels.map(() => maxDaily),
+        borderColor: '#dc2626',
+        borderWidth: 2,
+        borderDash: [6, 4],
+        pointRadius: 0,
+        fill: false
+      });
+    }
+  }
+
+  PROG_TREND_CHART = new Chart(canvas, {
+    type: 'bar',
+    data: { labels, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { labels: { color: txtClr, font: { size: 11, weight: '600' } } }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: txtClr, font: { size: 10 } } },
+        y: { beginAtZero: true, grid: { color: gridClr }, ticks: { color: txtClr, font: { size: 10.5 } } }
+      }
+    }
+  });
+}
+
+function exportPrognosaCSV() {
+  const sec = getProgSection(PROG_ACTIVE_SEC);
+  if (!sec) return;
+  const headers = ['District', 'Service Area', 'STO', ...(PROG_SHOW_DAILY ? sec.dates : []), ...sec.metric_headers];
+  const esc = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+
+  const filterSA = document.getElementById('flt-sa') && document.getElementById('flt-sa').value !== 'All'
+    ? document.getElementById('flt-sa').value
+    : (document.getElementById('sel-sa-filter') ? document.getElementById('sel-sa-filter').value : '');
+  const searchQ = (document.getElementById('inp-search') ? document.getElementById('inp-search').value : '').trim().toLowerCase();
+  const statusColIdx = sec.metric_headers.findIndex(h => h.toLowerCase().includes('status'));
+
+  const rows = (sec.rows || []).filter(r => {
+    if (PROG_LEVEL_FILTER === 'sa' && r.level !== 'sa' && r.level !== 'district') return false;
+    if (PROG_LEVEL_FILTER === 'sto' && r.level !== 'sto') return false;
+    if (filterSA && (r.level === 'district' || r.sa.toUpperCase() !== filterSA.toUpperCase())) return false;
+    if (statusColIdx >= 0 && PROG_STATUS_FILTER !== 'all' && (r.metrics[statusColIdx] || '').toUpperCase() !== PROG_STATUS_FILTER) return false;
+    if (searchQ && !`${r.district} ${r.sa} ${r.sto}`.toLowerCase().includes(searchQ)) return false;
+    return true;
+  });
+
+  const lines = [headers.map(esc).join(',')];
+  rows.forEach(r => {
+    const vals = [r.district, r.sa, r.sto, ...(PROG_SHOW_DAILY ? r.daily : []), ...r.metrics];
+    lines.push(vals.map(esc).join(','));
+  });
+
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `NETPULSE_PROGNOSA_${sec.key}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(`Export CSV ${sec.title} berhasil (${rows.length} baris)`);
+}
+
 // ------------------------------------------------ EVENT LISTENERS ------------------------------------------------
 document.getElementById('btn-refresh-data').addEventListener('click', () => loadData(true));
 document.getElementById('sel-sync-interval').addEventListener('change', resetCountdown);
-document.getElementById('inp-search').addEventListener('input', renderTables);
+document.getElementById('inp-search').addEventListener('input', () => {
+  renderTables();
+  renderPrognosa();
+});
 
 // Event Listeners for Active Filters
 ['flt-tanggal', 'flt-district', 'flt-sa', 'flt-gaul', 'flt-gamas', 'flt-tiket2', 'flt-ffg'].forEach(id => {
@@ -2980,7 +3735,7 @@ if (btnReset) {
 }
 
 
-// Switch Tab View (Tabel / Analytics / Top 10)
+// Switch Tab View (Tabel / Analytics / Top 10 / Prognosa)
 document.getElementById('view-tabs').addEventListener('click', e => {
   const btn = e.target.closest('.tab-btn');
   if (!btn) return;
@@ -2991,7 +3746,37 @@ document.getElementById('view-tabs').addEventListener('click', e => {
   document.getElementById('panel-tables').classList.toggle('hidden', tab !== 'tables');
   document.getElementById('panel-analytics').classList.toggle('hidden', tab !== 'analytics');
   document.getElementById('panel-top-alert').classList.toggle('hidden', tab !== 'top-alert');
+  document.getElementById('panel-prognosa').classList.toggle('hidden', tab !== 'prognosa');
+  const layoutSw = document.getElementById('layout-switch');
+  if (layoutSw) layoutSw.classList.toggle('hidden', tab !== 'tables');
+  if (tab === 'prognosa') renderPrognosa();
+  if (tab === 'analytics') renderAnalytics();
 });
+
+// Prognosa Interactive Controls
+document.getElementById('prog-subtabs').addEventListener('click', e => {
+  const btn = e.target.closest('.prog-subtab-btn');
+  if (!btn) return;
+  PROG_ACTIVE_SEC = btn.dataset.sec;
+  renderPrognosa();
+});
+document.getElementById('prog-cols-switch').addEventListener('click', e => {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  document.querySelectorAll('#prog-cols-switch .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  PROG_SHOW_DAILY = btn.dataset.mode === 'full';
+  renderPrognosa();
+});
+document.getElementById('prog-level-filter').addEventListener('change', e => {
+  PROG_LEVEL_FILTER = e.target.value;
+  renderPrognosa();
+});
+document.getElementById('prog-status-filter').addEventListener('change', e => {
+  PROG_STATUS_FILTER = e.target.value;
+  renderPrognosa();
+});
+document.getElementById('btn-prog-export').addEventListener('click', exportPrognosaCSV);
 
 // Switch Layout Tabel (Side-by-Side vs Stacked Full Width)
 document.getElementById('layout-switch').addEventListener('click', e => {
@@ -3014,6 +3799,7 @@ btnTheme.addEventListener('click', () => {
   document.getElementById('theme-label').textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
   localStorage.setItem('theme_mode', isDark ? 'dark' : 'light');
   renderAnalytics(); // re-render charts for theme
+  renderPrognosa();
 });
 if (localStorage.getItem('theme_mode') === 'dark') {
   document.body.classList.add('dark-mode');

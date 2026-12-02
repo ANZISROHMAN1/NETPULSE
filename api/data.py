@@ -1,14 +1,17 @@
 import csv
 import io
 import json
+import re
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler
 
 SHEET_ID = "1Pu8n4tt0TiPec1_j31HJ5FgZdCPCuBwH6SWrEiXg7Bg"
 GID_DASHBOARD = "1357353552"
 GID_CACHE = "366740069"
 GID_SA = "821202101"
+GID_PROGNOSA = "525075975"
 
 def fetch_csv(gid):
     url = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={gid}"
@@ -134,19 +137,128 @@ def parse_lis(sa_text):
             }
     return lis_map
 
+def parse_prognosa(text):
+    if not text:
+        return {"meta": {}, "sections": []}
+    text = text.replace("\r\r\n", "\n").replace("\r\n", "\n").replace("\r", "\n")
+    rows = [r for r in csv.reader(io.StringIO(text))]
+    date_re = re.compile(r"^\d{1,2}/\d{1,2}/\d{4}$")
+
+    meta = {
+        "title": cell(rows[0], 0) if len(rows) > 0 else "DASHBOARD V2 – PROGNOSA SERVICE AVAILABILITY",
+        "district": cell(rows[1], 1) if len(rows) > 1 else "BOGOR",
+        "service_area": cell(rows[1], 3) if len(rows) > 1 else "SEMUA SERVICE AREA",
+        "sto": cell(rows[1], 5) if len(rows) > 1 else "SEMUA STO",
+        "periode": cell(rows[2], 1) if len(rows) > 2 else "",
+        "hari_observasi": cell(rows[2], 3) if len(rows) > 2 else "",
+        "target_sa": cell(rows[2], 5) if len(rows) > 2 else "98.52%",
+        "note": cell(rows[3], 0) if len(rows) > 3 else "",
+    }
+
+    sections = []
+    i = 0
+    while i < len(rows):
+        r = rows[i]
+        if cell(r, 0) == "District" and cell(r, 1) == "Service Area" and cell(r, 2) == "STO":
+            if len(sections) == 0:
+                sec_title = "PROGNOSA SERVICE AVAILABILITY"
+                sec_key = "service_availability"
+            else:
+                sec_title = ""
+                for back in range(i - 1, max(-1, i - 5), -1):
+                    t = cell(rows[back], 0)
+                    if t and not cell(rows[back], 1):
+                        sec_title = t
+                        break
+                if not sec_title:
+                    sec_title = f"SECTION {len(sections) + 1}"
+                slug = re.sub(r"[^a-z0-9]+", "_", sec_title.lower()).strip("_")
+                sec_key = slug or f"sec_{len(sections) + 1}"
+
+            date_cols = []
+            metric_cols = []
+            for c_idx in range(3, len(r)):
+                h = cell(r, c_idx)
+                if not h:
+                    continue
+                if date_re.match(h):
+                    date_cols.append((c_idx, h))
+                else:
+                    metric_cols.append((c_idx, h))
+
+            sec_rows = []
+            j = i + 1
+            while j < len(rows):
+                dr = rows[j]
+                d_val = cell(dr, 0)
+                sa_val = cell(dr, 1)
+                sto_val = cell(dr, 2)
+                if not d_val and not sa_val and not sto_val:
+                    break
+                if d_val == "District" and sa_val == "Service Area":
+                    break
+                level = "sto" if sto_val else ("sa" if sa_val else "district")
+                daily = []
+                for c_idx, _ in date_cols:
+                    v = num(cell(dr, c_idx))
+                    daily.append(0 if v is None else v)
+                metrics = [cell(dr, c_idx) for c_idx, _ in metric_cols]
+                sec_rows.append({
+                    "level": level,
+                    "district": d_val,
+                    "sa": sa_val,
+                    "sto": sto_val,
+                    "daily": daily,
+                    "metrics": metrics,
+                })
+                j += 1
+
+            sections.append({
+                "key": sec_key,
+                "title": sec_title,
+                "dates": [h for _, h in date_cols],
+                "metric_headers": [h for _, h in metric_cols],
+                "rows": sec_rows,
+            })
+            i = j
+        else:
+            i += 1
+
+    return {"meta": meta, "sections": sections}
+
 _LAST_VALID_TICKETS = []
+_LAST_VALID_PROGNOSA = None
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        global _LAST_VALID_TICKETS
+        global _LAST_VALID_TICKETS, _LAST_VALID_PROGNOSA
         try:
-            text_dash = fetch_csv(GID_DASHBOARD)
-            text_cache = fetch_csv(GID_CACHE)
-            text_sa = fetch_csv(GID_SA)
+            def safe_fetch(gid):
+                try:
+                    return fetch_csv(gid)
+                except Exception:
+                    return ""
+
+            with ThreadPoolExecutor(max_workers=4) as ex:
+                fut_dash = ex.submit(fetch_csv, GID_DASHBOARD)
+                fut_cache = ex.submit(fetch_csv, GID_CACHE)
+                fut_sa = ex.submit(fetch_csv, GID_SA)
+                fut_prog = ex.submit(safe_fetch, GID_PROGNOSA)
+
+                text_dash = fut_dash.result()
+                text_cache = fut_cache.result()
+                text_sa = fut_sa.result()
+                text_prog = fut_prog.result()
 
             dash_data = parse_sheet(text_dash)
             tickets = parse_tickets(text_cache)
             lis_map = parse_lis(text_sa)
+            prognosa_data = parse_prognosa(text_prog)
+
+            if prognosa_data.get("sections"):
+                _LAST_VALID_PROGNOSA = prognosa_data
+            elif _LAST_VALID_PROGNOSA:
+                prognosa_data = _LAST_VALID_PROGNOSA
 
             if len(tickets) > 0:
                 _LAST_VALID_TICKETS = tickets
@@ -162,7 +274,9 @@ class handler(BaseHTTPRequestHandler):
                 "source": "live-vercel",
                 "fetched_at": time.time(),
                 "sheet_url": f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/edit?gid={GID_DASHBOARD}",
+                "prognosa_sheet_url": f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/edit?gid={GID_PROGNOSA}",
                 "data": dash_data,
+                "prognosa": prognosa_data,
                 "dates": dates,
                 "districts": districts,
                 "service_areas": service_areas,
