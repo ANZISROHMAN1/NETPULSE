@@ -95,10 +95,10 @@ def parse_sheet(text):
 
 def parse_tickets(cache_text):
     rows = list(csv.reader(io.StringIO(cache_text)))
-    tickets = []
+    raw_tickets = []
     for r in rows[1:]:
-        if len(r) > 17 and r[7] == '0':
-            tickets.append([
+        if len(r) > 17 and r[6].strip() == '1' and r[7].strip() == '0':  # KPI_TTR == 1 and WSA_EXCLUDE == 0
+            raw_tickets.append([
                 r[1].strip() or r[0].strip(),
                 r[2].strip(),
                 r[3].strip(),
@@ -117,7 +117,9 @@ def parse_tickets(cache_text):
                 r[19].strip() if len(r) > 19 else '',
                 r[13].strip() if len(r) > 13 else '',  # 16: manja_flag
             ])
-    return tickets
+    # Batasi tepat ke 30 tanggal terbaru (sesuai "30 HARI TERAKHIR" pada sheet DASHBOARD)
+    top30_dates = set(sorted(set(t[0] for t in raw_tickets if t[0]), reverse=True)[:30])
+    return [t for t in raw_tickets if t[0] in top30_dates]
 
 def fetch_tickets_from_data_ih():
     """Fallback langsung ke tab Data IH No. 5 jika _DASH_CACHE sedang kosong/rebuild."""
@@ -138,7 +140,7 @@ def fetch_tickets_from_data_ih():
             date_iso = f"{dper[:4]}-{dper[4:6]}-{dper[6:8]}"
         else:
             continue
-        if len(seen_dates) >= 31 and date_iso not in seen_dates:
+        if len(seen_dates) >= 30 and date_iso not in seen_dates:
             continue
         inc = r[2].strip()
         if inc:

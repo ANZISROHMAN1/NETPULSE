@@ -2363,23 +2363,44 @@ async function loadData(force = false) {
 }
 
 // ------------------------------------------------ FILTER DROPDOWNS ------------------------------------------------
+function parseSheetTanggalToFilterVal(metaTanggal, dates) {
+  const s = String(metaTanggal || '').trim();
+  const up = s.toUpperCase();
+  if (!s || up.includes('30 HARI') || up.includes('SEMUA') || up === 'ALL' || up.includes('BELUM ADA')) {
+    return 'All';
+  }
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (m) {
+    const iso = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    if (!dates || dates.length === 0 || dates.includes(iso)) return iso;
+  }
+  if (dates && dates.includes(s)) return s;
+  return (dates && dates[0]) || 'All';
+}
+
 function populateFilterDropdowns() {
   if (!RAW_PAYLOAD) return;
 
-  // 1. Dates
+  const sheetMeta = RAW_PAYLOAD.data?.meta || {};
+  const sheetFilters = sheetMeta.filters || {};
+
+  // 1. Dates — ikuti default Tanggal yang aktif di sheet DASHBOARD (misal "30 HARI TERAKHIR" -> 'All')
   const selDate = document.getElementById('flt-tanggal');
   const prevDate = selDate.value;
   const dates = RAW_PAYLOAD.dates || [];
-  let defaultDate = dates[0] || '2026-11-02';
+  let defaultDate = parseSheetTanggalToFilterVal(sheetMeta.tanggal, dates);
   DEFAULT_FILTERS.tanggal = defaultDate;
 
-  let dOpts = '';
+  const allLabel = (sheetMeta.tanggal && sheetMeta.tanggal.toUpperCase().includes('30 HARI'))
+    ? '30 HARI TERAKHIR (Sheet DASHBOARD)'
+    : 'Semua Tanggal (30 Hari Terakhir)';
+
+  let dOpts = `<option value="All">${allLabel}</option>`;
   dates.forEach((d, idx) => {
     const isLatest = idx === 0;
     const label = `${formatDisplayDate(d)}${isLatest ? ' (Terbaru)' : ''}`;
     dOpts += `<option value="${d}">${label}</option>`;
   });
-  dOpts += `<option value="All">Semua Tanggal (30 Hari)</option>`;
   selDate.innerHTML = dOpts;
   selDate.value = prevDate && (dates.includes(prevDate) || prevDate === 'All') ? prevDate : defaultDate;
 
@@ -2387,12 +2408,14 @@ function populateFilterDropdowns() {
   const selDist = document.getElementById('flt-district');
   const prevDist = selDist.value;
   const districts = RAW_PAYLOAD.districts || ['BOGOR'];
+  const defaultDist = (sheetMeta.district && sheetMeta.district.toUpperCase() !== 'ALL') ? sheetMeta.district.toUpperCase() : 'BOGOR';
+  DEFAULT_FILTERS.district = defaultDist;
   let distOpts = '<option value="All">All District</option>';
   districts.forEach(d => {
     distOpts += `<option value="${d}">${d}</option>`;
   });
   selDist.innerHTML = distOpts;
-  selDist.value = prevDist && (districts.includes(prevDist) || prevDist === 'All') ? prevDist : 'BOGOR';
+  selDist.value = prevDist && (districts.includes(prevDist) || prevDist === 'All') ? prevDist : defaultDist;
 
   // 3. Service Areas
   const selSA = document.getElementById('flt-sa');
@@ -2406,12 +2429,22 @@ function populateFilterDropdowns() {
     if (ib !== -1) return 1;
     return a.localeCompare(b);
   });
+  const defaultSA = (sheetMeta.service_area && !sheetMeta.service_area.toUpperCase().includes('SEMUA') && sheetMeta.service_area.toUpperCase() !== 'ALL')
+    ? sheetMeta.service_area.toUpperCase()
+    : 'All';
+  DEFAULT_FILTERS.sa = defaultSA;
   let saOpts = '<option value="All">Semua Service Area</option>';
   sortedSA.forEach(s => {
     saOpts += `<option value="${s}">${s}</option>`;
   });
   selSA.innerHTML = saOpts;
-  selSA.value = prevSA && (sortedSA.includes(prevSA) || prevSA === 'All') ? prevSA : 'All';
+  selSA.value = prevSA && (sortedSA.includes(prevSA) || prevSA === 'All') ? prevSA : defaultSA;
+
+  // Sync default filter values from sheet DASHBOARD meta
+  DEFAULT_FILTERS.gaul = sheetFilters.IS_GAUL || 'All';
+  DEFAULT_FILTERS.gamas = sheetFilters.IS_GAMAS || 'All';
+  DEFAULT_FILTERS.tiket2 = sheetFilters.JENIS_TIKET2 || 'All';
+  DEFAULT_FILTERS.ffg = sheetFilters.IS_FFG || 'All';
 
   // Also sync toolbar SA filter
   const selSA2 = document.getElementById('sel-sa-filter');
@@ -2435,12 +2468,12 @@ function applyFiltersAndRender() {
 
   // Active filter highlights
   document.getElementById('flt-tanggal').classList.toggle('is-active', fDate !== DEFAULT_FILTERS.tanggal);
-  document.getElementById('flt-district').classList.toggle('is-active', fDist !== 'BOGOR');
-  document.getElementById('flt-sa').classList.toggle('is-active', fSA !== 'All');
-  document.getElementById('flt-gaul').classList.toggle('is-active', fGaul !== 'All');
-  document.getElementById('flt-gamas').classList.toggle('is-active', fGamas !== 'All');
-  document.getElementById('flt-tiket2').classList.toggle('is-active', fTiket2 !== 'All');
-  document.getElementById('flt-ffg').classList.toggle('is-active', fFFG !== 'All');
+  document.getElementById('flt-district').classList.toggle('is-active', fDist !== DEFAULT_FILTERS.district);
+  document.getElementById('flt-sa').classList.toggle('is-active', fSA !== DEFAULT_FILTERS.sa);
+  document.getElementById('flt-gaul').classList.toggle('is-active', fGaul !== DEFAULT_FILTERS.gaul);
+  document.getElementById('flt-gamas').classList.toggle('is-active', fGamas !== DEFAULT_FILTERS.gamas);
+  document.getElementById('flt-tiket2').classList.toggle('is-active', fTiket2 !== DEFAULT_FILTERS.tiket2);
+  document.getElementById('flt-ffg').classList.toggle('is-active', fFFG !== DEFAULT_FILTERS.ffg);
 
   // Sync toolbar SA selector
   const selSA2 = document.getElementById('sel-sa-filter');
@@ -2448,21 +2481,30 @@ function applyFiltersAndRender() {
     selSA2.value = fSA === 'All' ? '' : fSA;
   }
 
-  const isDefault = (
+  const isMatchingDashboardSheet = (
     fDate === DEFAULT_FILTERS.tanggal &&
-    fDist === 'BOGOR' &&
-    fSA === 'All' &&
-    fGaul === 'All' &&
-    fGamas === 'All' &&
-    fTiket2 === 'All' &&
-    fFFG === 'All'
+    fDist === DEFAULT_FILTERS.district &&
+    fSA === DEFAULT_FILTERS.sa &&
+    fGaul === DEFAULT_FILTERS.gaul &&
+    fGamas === DEFAULT_FILTERS.gamas &&
+    fTiket2 === DEFAULT_FILTERS.tiket2 &&
+    fFFG === DEFAULT_FILTERS.ffg
   );
 
   const tickets = RAW_PAYLOAD.tickets || [];
   const lisMap = RAW_PAYLOAD.lis_map || {};
 
+  // Jika filter sesuai kondisi sheet DASHBOARD (default), ambil 100% langsung dari sheet DASHBOARD
+  if (isMatchingDashboardSheet && RAW_PAYLOAD.data?.lis?.sa?.length > 0) {
+    ACTIVE_DATA = RAW_PAYLOAD.data;
+    document.getElementById('flt-count-badge').textContent = `${fmt(RAW_PAYLOAD.data?.cards?.total || 0)} Tiket`;
+    renderAllViews();
+    return;
+  }
+
   if (tickets.length === 0) {
     ACTIVE_DATA = RAW_PAYLOAD.data;
+    document.getElementById('flt-count-badge').textContent = `${fmt(RAW_PAYLOAD.data?.cards?.total || 0)} Tiket`;
     renderAllViews();
     return;
   }
@@ -2482,14 +2524,7 @@ function applyFiltersAndRender() {
     filtered.push(t);
   }
 
-  document.getElementById('flt-count-badge').textContent = `${filtered.length} Tiket`;
-
-  // Fallback to exact sheet snapshot when default
-  if (isDefault && RAW_PAYLOAD.data?.cards?.total === filtered.length) {
-    ACTIVE_DATA = RAW_PAYLOAD.data;
-    renderAllViews();
-    return;
-  }
+  document.getElementById('flt-count-badge').textContent = `${fmt(filtered.length)} Tiket`;
 
   // Recalculate Cards
   const total = filtered.length;
@@ -3170,7 +3205,10 @@ function renderAnalytics() {
     }
   });
 
-  // 2. Service Availability Bar dengan Target Line
+  // 2. Service Availability Bar dengan skala Y dinamis (mendukung 1 hari maupun 30 hari)
+  const availVals = sa.map(r => r.avail.total).filter(v => v != null && v > 0);
+  const minAvail = availVals.length ? Math.min(...availVals) : 99.5;
+  const availYMin = minAvail >= 99.5 ? 99.5 : Math.max(0, Math.floor((minAvail - 0.5) * 2) / 2);
   init('canvas-avail', {
     type: 'bar',
     data: {
@@ -3178,13 +3216,13 @@ function renderAnalytics() {
       datasets: [{
         label: 'Availability (%)',
         data: sa.map(r => r.avail.total),
-        backgroundColor: sa.map(r => r.avail.total >= 99.85 ? '#10b981' : '#f59e0b'),
+        backgroundColor: sa.map(r => r.avail.total == null ? '#cbd5e1' : (r.avail.total >= 99.85 ? '#10b981' : (r.avail.total >= 98.5 ? '#0ea5e9' : (r.avail.total >= 97.5 ? '#f59e0b' : '#ef4444')))),
         borderRadius: 5
       }]
     },
     options: {
       responsive: true, maintainAspectRatio: false,
-      scales: { y: { min: 99.5, max: 100 } },
+      scales: { y: { min: availYMin, max: 100 } },
       plugins: { legend: { display: false } }
     }
   });
@@ -3875,12 +3913,12 @@ const btnReset = document.getElementById('btn-reset-filters');
 if (btnReset) {
   btnReset.addEventListener('click', () => {
     document.getElementById('flt-tanggal').value = DEFAULT_FILTERS.tanggal;
-    document.getElementById('flt-district').value = 'BOGOR';
-    document.getElementById('flt-sa').value = 'All';
-    document.getElementById('flt-gaul').value = 'All';
-    document.getElementById('flt-gamas').value = 'All';
-    document.getElementById('flt-tiket2').value = 'All';
-    document.getElementById('flt-ffg').value = 'All';
+    document.getElementById('flt-district').value = DEFAULT_FILTERS.district || 'BOGOR';
+    document.getElementById('flt-sa').value = DEFAULT_FILTERS.sa || 'All';
+    document.getElementById('flt-gaul').value = DEFAULT_FILTERS.gaul || 'All';
+    document.getElementById('flt-gamas').value = DEFAULT_FILTERS.gamas || 'All';
+    document.getElementById('flt-tiket2').value = DEFAULT_FILTERS.tiket2 || 'All';
+    document.getElementById('flt-ffg').value = DEFAULT_FILTERS.ffg || 'All';
     document.getElementById('inp-search').value = '';
     const selSA2 = document.getElementById('sel-sa-filter');
     if (selSA2) selSA2.value = '';
