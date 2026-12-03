@@ -1997,17 +1997,23 @@ function getDrilldownTickets(spec) {
 
   return RAW_PAYLOAD.tickets.filter(t => {
     // 0: date, 1: sto, 2: district, 3: sa, 4: type, 5: is_gaul, 6: is_gamas, 7: jenis_tiket2, 8: is_ffg, 9: hvc_flag, 10: c3, 11: c3m, 12: c6, 13: c24, 14: trouble_no, 15: no_inet, 16: manja_flag
-    // Global filters
-    if (fDate !== 'All' && t[0] !== fDate) return false;
-    if (fDist !== 'All' && t[2] !== fDist) return false;
-    if (fGaul !== 'All' && t[5] !== fGaul) return false;
-    if (fGamas !== 'All' && t[6] !== fGamas) return false;
-    if (fTiket2 !== 'All' && t[7] !== fTiket2) return false;
-    if (fFFG !== 'All' && t[8] !== fFFG) return false;
+    if (spec.ignore_global_filters) {
+      if (spec.district && t[2].toUpperCase() !== spec.district.toUpperCase()) return false;
+      if (spec.date_exact && t[0] !== spec.date_exact) return false;
+      if (spec.date_range && (t[0] < spec.date_range[0] || t[0] > spec.date_range[1])) return false;
+    } else {
+      // Global filters
+      if (fDate !== 'All' && t[0] !== fDate) return false;
+      if (fDist !== 'All' && t[2] !== fDist) return false;
+      if (fGaul !== 'All' && t[5] !== fGaul) return false;
+      if (fGamas !== 'All' && t[6] !== fGamas) return false;
+      if (fTiket2 !== 'All' && t[7] !== fTiket2) return false;
+      if (fFFG !== 'All' && t[8] !== fFFG) return false;
+    }
 
     // Spec filters
-    if (spec.sa && t[3] !== spec.sa) return false;
-    if (spec.sto && t[1] !== spec.sto) return false;
+    if (spec.sa && t[3].toUpperCase() !== spec.sa.toUpperCase()) return false;
+    if (spec.sto && t[1].toUpperCase() !== spec.sto.toUpperCase()) return false;
     if (spec.hvc_flag && t[9] !== spec.hvc_flag) return false;
     if (spec.type && t[4] !== spec.type) return false;
     if (spec.is_gaul !== undefined && t[5] !== spec.is_gaul) return false;
@@ -2064,9 +2070,18 @@ function openTicketDrilldown(spec) {
   // Filter tags in header
   const tagsWrap = document.getElementById('modal-filter-tags');
   let tagsHtml = '';
-  const fDate = document.getElementById('flt-tanggal').value;
-  if (fDate && fDate !== 'All') {
-    tagsHtml += `<span class="badge badge-gray" style="font-size:11px;">📅 ${formatDisplayDate(fDate)}</span>`;
+  if (spec.date_exact) {
+    tagsHtml += `<span class="badge badge-gray" style="font-size:11px;">📅 ${formatDisplayDate(spec.date_exact)}</span>`;
+  } else if (spec.date_range) {
+    tagsHtml += `<span class="badge badge-gray" style="font-size:11px;">📅 ${formatDisplayDate(spec.date_range[0])} – ${formatDisplayDate(spec.date_range[1])}</span>`;
+  } else {
+    const fDate = document.getElementById('flt-tanggal').value;
+    if (fDate && fDate !== 'All') {
+      tagsHtml += `<span class="badge badge-gray" style="font-size:11px;">📅 ${formatDisplayDate(fDate)}</span>`;
+    }
+  }
+  if (spec.district && spec.ignore_global_filters) {
+    tagsHtml += `<span class="badge badge-gray" style="font-size:11px;">🗺️ ${spec.district}</span>`;
   }
   if (spec.sa) {
     tagsHtml += `<span class="badge badge-blue" style="font-size:11px;">📍 SA: ${spec.sa}</span>`;
@@ -3280,6 +3295,46 @@ let PROG_SHOW_DAILY = false;
 let PROG_LEVEL_FILTER = 'all';
 let PROG_STATUS_FILTER = 'all';
 let PROG_TREND_CHART = null;
+let PROG_DRILL_SPECS = {};
+let PROG_DRILL_COUNTER = 0;
+
+function regProgDrill(spec) {
+  const id = 'pd_' + (++PROG_DRILL_COUNTER);
+  PROG_DRILL_SPECS[id] = spec;
+  return id;
+}
+
+function handleProgDrill(id) {
+  const spec = PROG_DRILL_SPECS[id];
+  if (spec) openTicketDrilldown(spec);
+}
+
+function parseProgDateToIso(dmy) {
+  if (!dmy) return '';
+  const parts = String(dmy).trim().split('/');
+  if (parts.length === 3) {
+    const dd = parts[0].padStart(2, '0');
+    const mm = parts[1].padStart(2, '0');
+    const yyyy = parts[2];
+    return `${yyyy}-${mm}-${dd}`;
+  }
+  return dmy;
+}
+
+function getProgDateRange(sec) {
+  if (!sec || !sec.dates || sec.dates.length === 0) return null;
+  const start = parseProgDateToIso(sec.dates[0]);
+  const end = parseProgDateToIso(sec.dates[sec.dates.length - 1]);
+  return (start && end) ? [start, end] : null;
+}
+
+function getProgSectionTtrGroup(secKey) {
+  if (secKey === 'ttr_3j_diamond') return 'diamond';
+  if (secKey === 'ttr_6j_platinum') return 'platinum';
+  if (secKey === 'ttr_3j_manja') return 'manja';
+  if (secKey === 'ttr_24j_reguler') return 'reguler';
+  return null;
+}
 
 const PROG_SEC_ICONS = {
   service_availability: '🎯',
@@ -3396,15 +3451,40 @@ function renderPrognosa() {
   const devMtdNum = parseProgNum(devMtd);
   const gaulDevNum = parseProgNum(gaulDev);
 
-  const ttrBadge = (label, sec, row) => {
-    const val = getProgMetric(sec, row, 'Prognosa Compliance') || getProgMetric(sec, row, 'Compliance MTD') || '-';
+  // Reset Prognosa drilldown registry on each render
+  PROG_DRILL_SPECS = {};
+  PROG_DRILL_COUNTER = 0;
+
+  const progDateRangeAll = getProgDateRange(secSA);
+  const kpiBaseSpec = {
+    ignore_global_filters: true,
+    district: meta.district || 'BOGOR',
+    sa: filterSA || undefined,
+    date_range: progDateRangeAll
+  };
+
+  const kpiSaId = regProgDrill({ ...kpiBaseSpec, title: `Prognosa SA (${scopeLabel}) - Semua Tiket MTD` });
+  const kpiMtdId = regProgDrill({ ...kpiBaseSpec, title: `Prognosa (${scopeLabel}) - Current Tiket MTD` });
+  const kpiGaulId = regProgDrill({ ...kpiBaseSpec, date_range: getProgDateRange(secGaul) || progDateRangeAll, is_gaul: '1', title: `Prognosa GAUL (${scopeLabel}) - Tiket GAUL MTD` });
+
+  const ttrBadge = (label, secItem, row, grp) => {
+    const val = getProgMetric(secItem, row, 'Prognosa Compliance') || getProgMetric(secItem, row, 'Compliance MTD') || '-';
     const vNum = parseProgNum(val);
     const clr = vNum == null ? 'var(--text-muted)' : (vNum >= 95 ? '#16a34a' : (vNum >= 90 ? '#d97706' : '#dc2626'));
-    return `<div class="prog-ttr-mini-item"><span>${label}</span><strong style="color:${clr};">${val}</strong></div>`;
+    const tid = regProgDrill({
+      ignore_global_filters: true,
+      district: meta.district || 'BOGOR',
+      sa: filterSA || undefined,
+      date_range: getProgDateRange(secItem) || progDateRangeAll,
+      ttr_group: grp,
+      ttr_status: 'total',
+      title: `Prognosa TTR ${label} (${scopeLabel}) - Tiket MTD`
+    });
+    return `<div class="prog-ttr-mini-item clickable-span" onclick="handleProgDrill('${tid}')" title="Klik untuk melihat detail tiket TTR ${label}"><span>${label}</span><strong style="color:${clr};">${val}</strong></div>`;
   };
 
   kpiEl.innerHTML = `
-    <div class="kpi-card" style="--card-accent: ${statusSa === 'ACHIEVE' ? '#16a34a' : '#dc2626'};">
+    <div class="kpi-card clickable-card" style="--card-accent: ${statusSa === 'ACHIEVE' ? '#16a34a' : '#dc2626'};" onclick="handleProgDrill('${kpiSaId}')" title="Klik untuk melihat detail tiket MTD (${scopeLabel})">
       <div class="kpi-top">
         <span class="kpi-title">PROGNOSA SA (${scopeLabel})</span>
         <span class="prog-status-pill ${statusPillCls}">${statusSa}</span>
@@ -3416,7 +3496,7 @@ function renderPrognosa() {
       </div>
     </div>
 
-    <div class="kpi-card" style="--card-accent: #0284c7;">
+    <div class="kpi-card clickable-card" style="--card-accent: #0284c7;" onclick="handleProgDrill('${kpiMtdId}')" title="Klik untuk melihat detail ${curMtd} tiket MTD (${scopeLabel})">
       <div class="kpi-top">
         <span class="kpi-title">TIKET MTD VS MAKSIMUM</span>
         <span class="kpi-pill" style="background:${(devMtdNum !== null && devMtdNum < 0) ? '#fee2e2; color:#b91c1c;' : '#dcfce7; color:#15803d;'}">Dev: ${devMtd}</span>
@@ -3428,7 +3508,7 @@ function renderPrognosa() {
       </div>
     </div>
 
-    <div class="kpi-card" style="--card-accent: #d97706;">
+    <div class="kpi-card clickable-card" style="--card-accent: #d97706;" onclick="handleProgDrill('${kpiGaulId}')" title="Klik untuk melihat detail ${gaulMtd} tiket GAUL MTD (${scopeLabel})">
       <div class="kpi-top">
         <span class="kpi-title">PROGNOSA GAUL / AG</span>
         <span class="kpi-pill" style="background:${(gaulDevNum !== null && gaulDevNum < 0) ? '#fee2e2; color:#b91c1c;' : '#dcfce7; color:#15803d;'}">Dev: ${gaulDev}</span>
@@ -3446,10 +3526,10 @@ function renderPrognosa() {
         <span class="kpi-pill" style="background:#e0e7ff; color:#3730a3;">4 Segmen</span>
       </div>
       <div class="prog-ttr-mini-grid">
-        ${ttrBadge('3J Dia', secDia, rowDia)}
-        ${ttrBadge('6J Plat', secPlat, rowPlat)}
-        ${ttrBadge('3J Manja', secManja, rowManja)}
-        ${ttrBadge('24J Reg', secReg, rowReg)}
+        ${ttrBadge('3J Dia', secDia, rowDia, 'diamond')}
+        ${ttrBadge('6J Plat', secPlat, rowPlat, 'platinum')}
+        ${ttrBadge('3J Manja', secManja, rowManja, 'manja')}
+        ${ttrBadge('24J Reg', secReg, rowReg, 'reguler')}
       </div>
     </div>
   `;
@@ -3488,7 +3568,7 @@ function renderPrognosa() {
     return true;
   });
 
-  document.getElementById('prog-row-counter').textContent = `Menampilkan ${filteredRows.length} dari ${(sec.rows || []).length} baris (${PROG_SHOW_DAILY ? 'Lengkap + ' + sec.dates.length + ' Kolom Harian' : 'Fokus Ringkasan & Prognosa'})`;
+  document.getElementById('prog-row-counter').textContent = `Menampilkan ${filteredRows.length} dari ${(sec.rows || []).length} baris (${PROG_SHOW_DAILY ? 'Lengkap + ' + sec.dates.length + ' Kolom Harian' : 'Fokus Ringkasan & Prognosa'}) • Klik angka / STO / SA untuk detail tiket`;
 
   // Build Table Header
   let html = '<thead><tr>';
@@ -3509,14 +3589,43 @@ function renderPrognosa() {
   });
   html += '</tr></thead><tbody>';
 
+  const secDateRange = getProgDateRange(sec);
+  const secTtrGroup = getProgSectionTtrGroup(sec.key);
+
   if (filteredRows.length === 0) {
     const colSpan = 3 + (PROG_SHOW_DAILY ? sec.dates.length : 0) + sec.metric_headers.length;
     html += `<tr><td colspan="${colSpan}" style="text-align:center; padding:32px; color:var(--text-muted);">Tidak ada data prognosa yang cocok dengan filter aktif.</td></tr>`;
   } else {
     filteredRows.forEach(r => {
       const rowCls = r.level === 'district' ? 'row-prog-district' : (r.level === 'sa' ? 'row-prog-sa' : 'row-prog-sto');
-      const saDisplay = r.level === 'district' ? '<span style="opacity:0.75;">(TOTAL DISTRICT)</span>' : r.sa;
-      const stoDisplay = r.sto ? `<span style="color:#0284c7; font-weight:800;">${r.sto}</span>` : (r.level === 'sa' ? '<span style="opacity:0.5; font-size:10px;">ALL</span>' : '');
+      const rowLabel = r.sto ? `STO ${r.sto} (${r.sa})` : (r.sa ? `SA ${r.sa}` : `District ${r.district}`);
+
+      const makeRowSpec = (extra = {}) => {
+        const base = {
+          ignore_global_filters: true,
+          district: r.district || undefined,
+          sa: r.sa || undefined,
+          sto: r.sto || undefined,
+          date_range: extra.date_exact ? undefined : secDateRange,
+        };
+        if (secTtrGroup && !extra.skipSecFilter) {
+          base.ttr_group = secTtrGroup;
+          base.ttr_status = extra.ttr_status || 'total';
+        }
+        return { ...base, ...extra };
+      };
+
+      const defaultRowSpec = sec.key === 'gaul_assurance_guarantee'
+        ? makeRowSpec({ is_gaul: '1', title: `${rowLabel} - Tiket GAUL MTD (${sec.title})` })
+        : makeRowSpec({ title: `${rowLabel} - Detail Tiket MTD (${sec.title})` });
+      const rowDrillId = regProgDrill(defaultRowSpec);
+
+      const saDisplay = r.level === 'district'
+        ? `<span class="clickable-span" style="opacity:0.85;" onclick="handleProgDrill('${rowDrillId}')" title="Klik untuk melihat detail tiket ${rowLabel}">(TOTAL DISTRICT)</span>`
+        : `<span class="clickable-span" onclick="handleProgDrill('${rowDrillId}')" title="Klik untuk melihat detail tiket ${rowLabel}">${r.sa}</span>`;
+      const stoDisplay = r.sto
+        ? `<span class="clickable-span" style="color:#0284c7; font-weight:800;" onclick="handleProgDrill('${rowDrillId}')" title="Klik untuk melihat detail tiket ${rowLabel}">${r.sto}</span>`
+        : (r.level === 'sa' ? `<span class="clickable-span" style="opacity:0.55; font-size:10px;" onclick="handleProgDrill('${rowDrillId}')" title="Klik untuk melihat detail tiket ${rowLabel}">ALL</span>` : '');
 
       html += `<tr class="${rowCls}">`;
       html += `<td class="prog-sticky-1">${r.district}</td>`;
@@ -3524,13 +3633,24 @@ function renderPrognosa() {
       html += `<td class="prog-sticky-3">${stoDisplay}</td>`;
 
       if (PROG_SHOW_DAILY) {
-        (r.daily || []).forEach(val => {
-          html += `<td>${val === 0 ? '<span style="opacity:0.35;">0</span>' : fmt(val)}</td>`;
+        (r.daily || []).forEach((val, dIdx) => {
+          if (val === 0) {
+            html += `<td><span style="opacity:0.35;">0</span></td>`;
+          } else {
+            const rawDt = (sec.dates && sec.dates[dIdx]) || '';
+            const isoDt = parseProgDateToIso(rawDt);
+            const daySpec = sec.key === 'gaul_assurance_guarantee'
+              ? makeRowSpec({ date_exact: isoDt, is_gaul: '1', title: `${rowLabel} - Tiket GAUL (${rawDt})` })
+              : makeRowSpec({ date_exact: isoDt, title: `${rowLabel} - ${sec.title} (${rawDt})` });
+            const dayId = regProgDrill(daySpec);
+            html += `<td class="clickable-cell" onclick="handleProgDrill('${dayId}')" title="Klik untuk melihat ${fmt(val)} detail tiket tanggal ${rawDt}">${fmt(val)}</td>`;
+          }
         });
       }
 
       (r.metrics || []).forEach((val, mIdx) => {
-        const mh = (sec.metric_headers[mIdx] || '').toLowerCase();
+        const rawMh = sec.metric_headers[mIdx] || '';
+        const mh = rawMh.toLowerCase();
         const trimmed = (val || '').trim();
 
         if (!trimmed) {
@@ -3538,16 +3658,50 @@ function renderPrognosa() {
           return;
         }
 
+        // Determine drilldown spec for clickable metric columns
+        let cellDrillId = null;
+        let cellTitle = '';
+        const isRefOnly = mh.includes('lis pelanggan') || mh.includes('maksimum') || mh.includes('maksimal') || mh.includes('rata-rata') || mh.includes('batas tiket');
+
+        if (!isRefOnly) {
+          if (sec.key === 'service_availability') {
+            cellDrillId = regProgDrill(makeRowSpec({ title: `${rowLabel} - ${rawMh} (Service Availability)` }));
+            cellTitle = `Klik untuk melihat detail tiket MTD ${rowLabel}`;
+          } else if (sec.key === 'gaul_assurance_guarantee') {
+            if (mh.includes('gaul')) {
+              cellDrillId = regProgDrill(makeRowSpec({ is_gaul: '1', title: `${rowLabel} - ${rawMh}` }));
+              cellTitle = `Klik untuk melihat detail tiket GAUL MTD ${rowLabel}`;
+            } else if (mh.includes('total tiket')) {
+              cellDrillId = regProgDrill(makeRowSpec({ title: `${rowLabel} - ${rawMh}` }));
+              cellTitle = `Klik untuk melihat seluruh tiket MTD ${rowLabel}`;
+            }
+          } else if (secTtrGroup) {
+            if (mh.includes('not comply')) {
+              cellDrillId = regProgDrill(makeRowSpec({ ttr_status: 'not_comply', title: `${rowLabel} - ${sec.title} NOT Comply` }));
+              cellTitle = `Klik untuk melihat detail tiket NOT Comply (${sec.title})`;
+            } else if (mh.includes('comply mtd')) {
+              cellDrillId = regProgDrill(makeRowSpec({ ttr_status: 'comply', title: `${rowLabel} - ${sec.title} Comply` }));
+              cellTitle = `Klik untuk melihat detail tiket Comply (${sec.title})`;
+            } else {
+              cellDrillId = regProgDrill(makeRowSpec({ ttr_status: 'total', title: `${rowLabel} - ${sec.title} (${rawMh})` }));
+              cellTitle = `Klik untuk melihat detail tiket (${sec.title})`;
+            }
+          }
+        }
+
+        const clickAttr = cellDrillId ? ` onclick="handleProgDrill('${cellDrillId}')" title="${cellTitle}"` : '';
+        const clickCls = cellDrillId ? ' clickable-cell' : '';
+
         if (mh.includes('status')) {
           const cls = trimmed === 'ACHIEVE' ? 'prog-status-achieve' : (trimmed === 'CEK LIS' ? 'prog-status-warn' : 'prog-status-not');
-          html += `<td style="text-align:center;"><span class="prog-status-pill ${cls}">${trimmed}</span></td>`;
+          html += `<td class="${clickCls.trim()}" style="text-align:center;"${clickAttr}><span class="prog-status-pill ${cls}">${trimmed}</span></td>`;
           return;
         }
 
         if (mh.includes('deviasi')) {
           const n = parseProgNum(trimmed);
           const cls = n != null ? (n < 0 ? 'text-danger font-bold' : 'text-success font-bold') : '';
-          html += `<td class="${cls}">${trimmed}</td>`;
+          html += `<td class="${cls}${clickCls}"${clickAttr}>${trimmed}</td>`;
           return;
         }
 
@@ -3563,11 +3717,11 @@ function renderPrognosa() {
               cls = n >= 95.0 ? 'prog-cell-good' : (n >= 90.0 ? 'prog-cell-warn' : 'prog-cell-bad');
             }
           }
-          html += `<td class="${cls}">${trimmed}</td>`;
+          html += `<td class="${cls}${clickCls}"${clickAttr}>${trimmed}</td>`;
           return;
         }
 
-        html += `<td>${trimmed}</td>`;
+        html += `<td class="${clickCls.trim()}"${clickAttr}>${trimmed}</td>`;
       });
 
       html += '</tr>';
