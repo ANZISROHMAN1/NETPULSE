@@ -266,6 +266,241 @@
     background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
   }
 
+  /* ------------------------------------------------ APP SHELL & LEFT SIDEBAR ------------------------------------------------ */
+  .app-shell {
+    display: flex;
+    align-items: flex-start;
+    min-height: calc(100vh - 102px);
+    width: 100%;
+  }
+  .left-sidebar {
+    width: 244px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 102px;
+    height: calc(100vh - 102px);
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border-color);
+    box-shadow: 2px 0 12px rgba(15, 23, 42, 0.05);
+    display: flex;
+    flex-direction: column;
+    padding: 16px 12px;
+    z-index: 40;
+    transition: width 0.22s ease, padding 0.22s ease;
+    overflow-y: auto;
+  }
+  body.dark-mode .left-sidebar {
+    background: #0f172a;
+    border-right-color: #1e293b;
+    box-shadow: 2px 0 16px rgba(0, 0, 0, 0.35);
+  }
+  .left-sidebar.collapsed {
+    width: 72px;
+    padding: 16px 8px;
+  }
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 6px 12px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .sidebar-heading {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .left-sidebar.collapsed .sidebar-heading {
+    display: none;
+  }
+  .left-sidebar.collapsed .sidebar-header {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .sidebar-collapse-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+  }
+  .sidebar-collapse-btn:hover {
+    background: #0284c7;
+    border-color: #0284c7;
+    color: #ffffff;
+  }
+  .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .sidebar-nav .sidebar-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 11px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+  }
+  .sidebar-nav .sidebar-item:hover {
+    background: var(--bg-subtle);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+    transform: translateX(2px);
+  }
+  .sidebar-nav .sidebar-item.active {
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+    border-color: #0284c7;
+    color: #ffffff;
+    box-shadow: 0 6px 14px -3px rgba(2, 132, 199, 0.42);
+  }
+  .sidebar-nav .sidebar-item.active .sidebar-icon {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  .sidebar-nav .sidebar-item.active .sidebar-sub {
+    color: rgba(224, 242, 254, 0.92);
+  }
+  .sidebar-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--bg-subtle);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    transition: background 0.18s ease;
+  }
+  .sidebar-label-wrap {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+  }
+  .sidebar-label {
+    font-size: 12.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sidebar-sub {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .left-sidebar.collapsed .sidebar-item {
+    justify-content: center;
+    padding: 9px 6px;
+  }
+  .left-sidebar.collapsed .sidebar-label-wrap,
+  .left-sidebar.collapsed .sidebar-footer {
+    display: none;
+  }
+  .sidebar-footer {
+    margin-top: 14px;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    text-align: center;
+  }
+  .sidebar-badge {
+    font-size: 11px;
+    font-weight: 800;
+    color: #0284c7;
+    letter-spacing: 0.04em;
+  }
+  .sidebar-foot-note {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .app-main {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+  }
+  .active-view-heading {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+  .active-view-pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(2, 132, 199, 0.12);
+    color: #0284c7;
+    border: 1px solid rgba(2, 132, 199, 0.25);
+  }
+  @media (max-width: 960px) {
+    .app-shell {
+      flex-direction: column;
+    }
+    .left-sidebar,
+    .left-sidebar.collapsed {
+      width: 100%;
+      height: auto;
+      position: static;
+      border-right: none;
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 14px;
+    }
+    .sidebar-header,
+    .sidebar-footer {
+      display: none !important;
+    }
+    .sidebar-nav {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sidebar-nav .sidebar-item {
+      width: auto;
+      flex: 1 1 auto;
+      padding: 7px 11px;
+    }
+    .sidebar-sub {
+      display: none;
+    }
+    .left-sidebar.collapsed .sidebar-label-wrap {
+      display: flex;
+    }
+  }
+
   /* ------------------------------------------------ TOP BANNER & METADATA ------------------------------------------------ */
   .app-container {
     max-width: 1740px;
@@ -1440,7 +1675,52 @@
   </div>
 </nav>
 
-<div class="app-container">
+<div class="app-shell">
+  <!-- LEFT SIDEBAR NAVIGATION -->
+  <aside class="left-sidebar" id="left-sidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-heading">MENU UTAMA</span>
+      <button class="sidebar-collapse-btn" id="btn-sidebar-toggle" type="button" title="Ciutkan / Lebarkan Menu Kiri">«</button>
+    </div>
+    <nav class="sidebar-nav" id="view-tabs" aria-label="Navigasi Utama">
+      <button class="tab-btn sidebar-item active" data-tab="tables" title="Semua Tabel (Format Sheet)">
+        <span class="sidebar-icon">📋</span>
+        <span class="sidebar-label-wrap">
+          <span class="sidebar-label">Semua Tabel</span>
+          <span class="sidebar-sub">Format Sheet DASHBOARD</span>
+        </span>
+      </button>
+      <button class="tab-btn sidebar-item" data-tab="analytics" title="Executive Analytics">
+        <span class="sidebar-icon">📊</span>
+        <span class="sidebar-label-wrap">
+          <span class="sidebar-label">Executive Analytics</span>
+          <span class="sidebar-sub">Grafik &amp; Visualisasi SLA</span>
+        </span>
+      </button>
+      <button class="tab-btn sidebar-item" data-tab="top-alert" title="Top 10 STO Alert">
+        <span class="sidebar-icon">🚨</span>
+        <span class="sidebar-label-wrap">
+          <span class="sidebar-label">Top 10 STO Alert</span>
+          <span class="sidebar-sub">Prioritas Mitigasi</span>
+        </span>
+      </button>
+      <button class="tab-btn sidebar-item" data-tab="prognosa" title="Prognosa (Dashboard V2)">
+        <span class="sidebar-icon">📈</span>
+        <span class="sidebar-label-wrap">
+          <span class="sidebar-label">Prognosa</span>
+          <span class="sidebar-sub">Dashboard V2 • MTD</span>
+        </span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-badge">⚡ NETPULSE</div>
+      <div class="sidebar-foot-note">Monitoring Assurance</div>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE CONTENT -->
+  <main class="app-main">
+    <div class="app-container">
 
   <!-- METADATA & ACTIVE FILTER BAR -->
   <div class="meta-strip">
@@ -1616,19 +1896,10 @@
 
   <!-- TOOLBAR KONTROL -->
   <div class="toolbar">
-    <div class="tab-group" id="view-tabs">
-      <button class="tab-btn active" data-tab="tables">
-        <span>📋</span> Semua Tabel (Format Sheet)
-      </button>
-      <button class="tab-btn" data-tab="analytics">
-        <span>📊</span> Executive Analytics
-      </button>
-      <button class="tab-btn" data-tab="top-alert">
-        <span>🚨</span> Top 10 STO Alert
-      </button>
-      <button class="tab-btn" data-tab="prognosa">
-        <span>📈</span> Prognosa
-      </button>
+    <div class="active-view-heading" id="active-view-heading">
+      <span>📋</span>
+      <span>Semua Tabel (Format Sheet)</span>
+      <span class="active-view-pill">Sheet DASHBOARD</span>
     </div>
 
     <div class="filter-controls">
@@ -1840,6 +2111,8 @@
     </div>
   </div>
 
+    </div>
+  </main>
 </div>
 
 <!-- ==================== MODAL DETAIL TIKET (DRILLDOWN) ==================== -->
@@ -3928,6 +4201,12 @@ if (btnReset) {
 
 
 // Switch Tab View (Tabel / Analytics / Top 10 / Prognosa)
+const VIEW_HEADING_MAP = {
+  tables: '<span>📋</span><span>Semua Tabel (Format Sheet)</span><span class="active-view-pill">Sheet DASHBOARD</span>',
+  analytics: '<span>📊</span><span>Executive Analytics</span><span class="active-view-pill">Sheet DASHBOARD</span>',
+  'top-alert': '<span>🚨</span><span>Top 10 STO Alert</span><span class="active-view-pill">Sheet DASHBOARD</span>',
+  prognosa: '<span>📈</span><span>Prognosa Service Availability &amp; TTR</span><span class="active-view-pill">Sheet Dashboard V2</span>'
+};
 document.getElementById('view-tabs').addEventListener('click', e => {
   const btn = e.target.closest('.tab-btn');
   if (!btn) return;
@@ -3939,11 +4218,30 @@ document.getElementById('view-tabs').addEventListener('click', e => {
   document.getElementById('panel-analytics').classList.toggle('hidden', tab !== 'analytics');
   document.getElementById('panel-top-alert').classList.toggle('hidden', tab !== 'top-alert');
   document.getElementById('panel-prognosa').classList.toggle('hidden', tab !== 'prognosa');
+  const headingEl = document.getElementById('active-view-heading');
+  if (headingEl && VIEW_HEADING_MAP[tab]) headingEl.innerHTML = VIEW_HEADING_MAP[tab];
   const layoutSw = document.getElementById('layout-switch');
   if (layoutSw) layoutSw.classList.toggle('hidden', tab !== 'tables');
   if (tab === 'prognosa') renderPrognosa();
   if (tab === 'analytics') renderAnalytics();
 });
+
+// Toggle Left Sidebar Collapse/Expand
+const leftSidebarEl = document.getElementById('left-sidebar');
+const btnSidebarToggle = document.getElementById('btn-sidebar-toggle');
+if (leftSidebarEl && btnSidebarToggle) {
+  const applySidebarState = collapsed => {
+    leftSidebarEl.classList.toggle('collapsed', collapsed);
+    btnSidebarToggle.textContent = collapsed ? '»' : '«';
+    btnSidebarToggle.title = collapsed ? 'Lebarkan Menu Kiri' : 'Ciutkan Menu Kiri';
+  };
+  applySidebarState(localStorage.getItem('sidebar_collapsed') === '1');
+  btnSidebarToggle.addEventListener('click', () => {
+    const next = !leftSidebarEl.classList.contains('collapsed');
+    applySidebarState(next);
+    localStorage.setItem('sidebar_collapsed', next ? '1' : '0');
+  });
+}
 
 // Prognosa Interactive Controls
 document.getElementById('prog-subtabs').addEventListener('click', e => {
